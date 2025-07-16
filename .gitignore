@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+env/
+venv/
+database.db
+
+# Node
+node_modules/
+dist/
+
+# Editor settings
+.vscode/
+
+# Logs
+*.log
