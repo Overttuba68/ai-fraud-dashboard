@@ -2,11 +2,7 @@ import { useEffect, useState } from "react";
 
 function App() {
   const [transactions, setTransactions] = useState([]);
-  const [form, setForm] = useState({
-    amount: "",
-    sender: "",
-    receiver: "",
-  });
+  const [form, setForm] = useState({ amount: "", sender: "", receiver: "" });
 
   useEffect(() => {
     fetchTransactions();
@@ -38,9 +34,7 @@ function App() {
           type="number"
           placeholder="Amount"
           value={form.amount}
-          onChange={(e) =>
-            setForm({ ...form, amount: parseFloat(e.target.value) })
-          }
+          onChange={(e) => setForm({ ...form, amount: parseFloat(e.target.value) })}
           required
         />
         <input
