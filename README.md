@@ -1,137 +1,99 @@
 # AI Fraud Dashboard
 
-## Overview
+A small local demo with a React frontend, a FastAPI backend, a SQLite database, and an Isolation Forest model. The frontend and backend run as separate development servers.
 
-AI Fraud Dashboard is a powerful tool designed to monitor and detect fraudulent activities using advanced machine learning techniques. The dashboard integrates data visualizations, machine learning model insights, and real-time alerts to help organizations detect and mitigate fraud in their systems. This project aims to provide an intuitive interface for both technical and non-technical users to make data-driven decisions about fraud detection.
+## What this demo does
 
-## Features
+- Shows transactions stored in `backend/database.db`.
+- Lets you submit a transaction from the browser using its amount, sender, and receiver.
+- Sends the amount to the model and labels the result **Review** or **Clear**.
 
-* **Real-time Fraud Detection**: Leverage machine learning models to identify fraudulent activities in real-time.
-* **Interactive Visualizations**: Dynamic charts and graphs to visualize fraud trends, anomalies, and other important metrics.
-* **Alerts & Notifications**: Instant notifications on suspicious activities, enabling timely action.
-* **Customizable Dashboard**: Tailor the dashboard layout and metrics to suit your needs.
-* **User Management**: Role-based access control for secure and efficient team collaboration.
+The model is for demonstration only. It was trained on randomly generated amounts, uses the amount alone, and does not learn from real fraud labels. **Review** means the amount looks unusual to this model; it is not proof of fraud. **Clear** does not prove a transaction is safe.
 
-## Tech Stack
+## Prerequisites
 
-* **Frontend**: React.js, Chart.js (for data visualization)
-* **Backend**: Node.js, Express.js
-* **Machine Learning**: Python, Scikit-learn, TensorFlow (for fraud detection models)
-* **Database**: MongoDB (for storing data)
-* **Authentication**: JWT (JSON Web Tokens) for secure user authentication
-* **Deployment**: Docker, AWS (for cloud deployment)
+- Git
+- Node.js and npm
+- Python 3.15
 
-## Installation
+The checked-in model was retrained with scikit-learn 1.10.0. Keep that version when loading the saved model; scikit-learn models are not generally compatible across library versions.
 
-### Prerequisites
+## First-time setup on Windows
 
-* **Node.js** (v14 or higher)
-* **Python** (v3.7 or higher)
-* **MongoDB** (for local development, or a cloud MongoDB instance)
-* **Docker** (optional, for containerized deployment)
+Open **Command Prompt** in the folder where you keep projects. If you have not cloned this repository yet, run:
 
-### Setup
+```cmd
+cd /d "%USERPROFILE%\Documents\Projects"
+git clone https://github.com/Overttuba68/ai-fraud-dashboard.git
+```
 
-1. Clone the repository:
+### Set up the backend
 
-   ```bash
-   git clone https://github.com/Overttuba68/ai-fraud-dashboard.git
-   cd ai-fraud-dashboard
-   ```
+In a Command Prompt window, create a Python virtual environment and install the backend packages:
 
-2. Install the frontend dependencies:
+```cmd
+cd /d "%USERPROFILE%\Documents\Projects\ai-fraud-dashboard\backend"
+py -m venv .venv
+.venv\Scripts\activate
+python -m pip install fastapi "uvicorn[standard]" "databases[sqlite]" sqlalchemy joblib==1.6.0 scikit-learn==1.10.0
+```
 
-   ```bash
-   cd frontend
-   npm install
-   ```
+The virtual environment keeps this project's Python packages separate from other projects. The scikit-learn version must match the version used to save `ml-model/fraud_detection_model.joblib`.
 
-3. Install the backend dependencies:
+### Set up the frontend
 
-   ```bash
-   cd backend
-   npm install
-   ```
+Open a **second** Command Prompt window:
 
-4. Install the Python dependencies (for machine learning model):
+```cmd
+cd /d "%USERPROFILE%\Documents\Projects\ai-fraud-dashboard\frontend\vite-project"
+npm install
+```
 
-   ```bash
-   cd ml-model
-   pip install -r requirements.txt
-   ```
+`npm install` downloads the JavaScript packages listed in `package.json` and `package-lock.json`. It is needed after cloning; you normally do not repeat it every time you start the app.
 
-5. Set up the environment variables:
+## Run the dashboard
 
-   * Create a `.env` file in the backend directory and configure necessary environment variables (e.g., MongoDB URI, JWT secret, etc.).
+Start the backend in the first Command Prompt window. If the virtual environment already exists, do not recreate it; just activate it and start the server:
 
-6. Run the project:
+```cmd
+cd /d "%USERPROFILE%\Documents\Projects\ai-fraud-dashboard\backend"
+.venv\Scripts\activate
+python -m uvicorn main:app --reload
+```
 
-   * **Backend**: In the `backend` directory, run:
+Keep this window open. The backend API is available at `http://127.0.0.1:8000`; its interactive documentation is at `http://127.0.0.1:8000/docs`.
 
-     ```bash
-     npm start
-     ```
+Start the frontend in the second Command Prompt window:
 
-   * **Frontend**: In the `frontend` directory, run:
+```cmd
+cd /d "%USERPROFILE%\Documents\Projects\ai-fraud-dashboard\frontend\vite-project"
+npm run dev
+```
 
-     ```bash
-     npm start
-     ```
+Keep this window open too, then open the local address printed by Vite, usually `http://localhost:5173/`. Enter an amount, sender, and receiver in the form and select **Add transaction**. A successful submission appears in the table.
 
-7. (Optional) For machine learning model testing:
+The backend creates and uses the SQLite database at `backend/database.db`. The frontend connects to the backend at `http://127.0.0.1:8000`.
 
-   * In the `ml-model` directory, run:
+To stop a server, focus its Command Prompt window and press **Ctrl+C**. To start it another day, open two Command Prompt windows and repeat the backend and frontend commands under **Run the dashboard**. Do not repeat the first-time package installation unless dependencies change.
 
-     ```bash
-     python model_test.py
-     ```
+## Retrain the demo model (optional)
 
-### Docker (Optional)
+The repository includes a saved model, so retraining is not part of normal startup. To generate a new one, install the training script's additional pandas dependency into the backend environment, then run the script from `ml-model`:
 
-You can also run the application using Docker. Ensure Docker is installed and running on your system, then follow these steps:
+```cmd
+cd /d "%USERPROFILE%\Documents\Projects\ai-fraud-dashboard\backend"
+.venv\Scripts\activate
+python -m pip install pandas
+cd /d "%USERPROFILE%\Documents\Projects\ai-fraud-dashboard\ml-model"
+..\backend\.venv\Scripts\python.exe train_model.py
+```
 
-1. Build the Docker image:
+This replaces `fraud_detection_model.joblib`. Restart the backend after training so it loads the new file. The script generates synthetic example amounts; it is not suitable for training a real fraud detector.
 
-   ```bash
-   docker build -t ai-fraud-dashboard .
-   ```
+## Project layout
 
-2. Run the container:
-
-   ```bash
-   docker run -p 3000:3000 ai-fraud-dashboard
-   ```
-
-The application should now be accessible at `http://localhost:3000`.
-
-## Usage
-
-1. **Login**: Use the login page to authenticate and access the dashboard. You can register a new account or use existing credentials if available.
-2. **View Dashboard**: Upon login, you'll be directed to the main dashboard where you can see fraud statistics, alerts, and the results of the fraud detection models.
-3. **Configure Alerts**: Set up rules and thresholds for fraud detection notifications.
-4. **Model Training**: Train and update the fraud detection model by uploading labeled datasets through the backend interface.
-
-## Contributing
-
-We welcome contributions to this project! If you have suggestions, bug fixes, or improvements, feel free to create an issue or submit a pull request.
-
-### How to Contribute
-
-1. Fork the repository.
-2. Create a new branch (`git checkout -b feature/your-feature`).
-3. Make your changes.
-4. Commit your changes (`git commit -am 'Add new feature'`).
-5. Push to your forked repository (`git push origin feature/your-feature`).
-6. Submit a pull request.
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-* Thanks to all contributors who helped improve this project.
-* The machine learning models used in this project were inspired by various research papers and open-source solutions.
-* Special thanks to the open-source community for the tools and libraries that made this project possible.
-
-
+```text
+backend/                  FastAPI API and SQLite database
+frontend/vite-project/    React + Vite browser app
+ml-model/                 Saved demo model and training script
+```
